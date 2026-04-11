@@ -1,5 +1,5 @@
 #include "MyMod.h"
-#include "ll/api/plugin/NativePlugin.h"
+#include "ll/api/plugin/Plugin.h"
 #include "ll/api/plugin/RegisterHelper.h"
 
 namespace {
@@ -8,14 +8,14 @@ struct PluginInstance {
         static PluginInstance instance;
         return instance;
     }
-    bool load(ll::plugin::NativePlugin& self) {
+    bool load(ll::plugin::Plugin& self) {
         return true;
     }
-    bool enable(ll::plugin::NativePlugin& self) {
+    bool enable(ll::plugin::Plugin& self) {
         registerEvents();
         return true;
     }
-    bool disable(ll::plugin::NativePlugin& self) {
+    bool disable(ll::plugin::Plugin& self) {
         return true;
     }
 };
