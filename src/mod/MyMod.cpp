@@ -1,5 +1,6 @@
+
 #include "MyMod.h"
-#include "ll/api/mod/RegisterHelper.h"
+#include "ll/api/plugin/PluginManager.h"
 
 namespace {
 struct MyMod {
@@ -23,4 +24,4 @@ struct MyMod {
 };
 }
 
-LL_REGISTER_MOD(MyMod, MyMod::getInstance());
+LL_REGISTER_PLUGIN(MyMod, MyMod::getInstance());
