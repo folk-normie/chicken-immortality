@@ -1,5 +1,6 @@
 #include "mod/MyMod.h"
 #include "ll/api/memory/Hook.h"
+#include "ll/api/memory/HookRegistrar.h"
 #include "ll/api/event/EventBus.h"
 #include "ll/api/event/entity/ActorHurtEvent.h"
 #include "mc/world/actor/Actor.h"
@@ -121,7 +122,7 @@ LL_TYPE_INSTANCE_HOOK(
     bool,
     WeakEntityRef entityRef
 ) {
-    auto actor = Actor::tryGetFromEntity(entityRef.get(), true);
+    auto actor = Actor::tryGetFromEntity(entityRef, true);
     if (actor && actor->getTypeName() == TARGET) return false;
     return origin(entityRef);
 }
@@ -134,7 +135,7 @@ LL_TYPE_INSTANCE_HOOK(
     bool,
     WeakEntityRef entityRef
 ) {
-    auto actor = Actor::tryGetFromEntity(entityRef.get(), true);
+    auto actor = Actor::tryGetFromEntity(entityRef, true);
     if (actor && actor->getTypeName() == TARGET) return false;
     return origin(entityRef);
 }
@@ -167,7 +168,7 @@ LL_TYPE_INSTANCE_HOOK(
     ServerScriptManager,
     &ServerScriptManager::_loadPlugins,
     void,
-    ServerLevel& serverLevel,
+    Level& serverLevel,
     bool fromReload
 ) {}
 
