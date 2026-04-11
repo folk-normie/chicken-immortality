@@ -16,7 +16,7 @@
 #include "mc/scripting/ServerScriptManager.h"
 #include "mc/scripting/PluginExecutionGroup.h"
 #include "mc/world/events/EventResult.h"
-#include "mc/world/level/ServerLevel.h"
+#include "mc/world/level/Level.h"
 #include "mc/server/ServerInstance.h"
 
 #define TARGET "minecraft:chicken"
