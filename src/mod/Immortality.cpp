@@ -109,7 +109,7 @@ LL_TYPE_INSTANCE_HOOK(
     bool                             surface,
     bool                             fromSpawner
 ) {
-    if (id.mFullName != TARGET && id.mFullName != PLAYER) return nullptr;
+    if (id.getCanonicalName().getString() != TARGET && id.getCanonicalName().getString() != PLAYER) return nullptr;
     return origin(region, id, spawner, pos, naturalSpawn, surface, fromSpawner);
 }
 
