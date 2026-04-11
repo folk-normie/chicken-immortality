@@ -1,4 +1,4 @@
-#include "MyMod.h"
+#include "mod/MyMod.h"
 #include "ll/api/memory/Hook.h"
 #include "ll/api/event/EventBus.h"
 #include "ll/api/event/entity/ActorHurtEvent.h"

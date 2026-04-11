@@ -1,27 +1,26 @@
+#include "mod/MyMod.h"
+#include "ll/api/mod/RegisterHelper.h"
 
-#include "MyMod.h"
-#include "ll/api/plugin/PluginManager.h"
+namespace my_mod {
 
-namespace {
-struct MyMod {
-    static MyMod& getInstance() {
-        static MyMod instance;
-        return instance;
-    }
-
-    bool load() {
-        return true;
-    }
-
-    bool enable() {
-        registerEvents();
-        return true;
-    }
-
-    bool disable() {
-        return true;
-    }
-};
+MyMod& MyMod::getInstance() {
+    static MyMod instance;
+    return instance;
 }
 
-LL_REGISTER_PLUGIN(MyMod, MyMod::getInstance());
+bool MyMod::load() {
+    return true;
+}
+
+bool MyMod::enable() {
+    registerEvents();
+    return true;
+}
+
+bool MyMod::disable() {
+    return true;
+}
+
+} // namespace my_mod
+
+LL_REGISTER_MOD(my_mod::MyMod, my_mod::MyMod::getInstance());
