@@ -13,6 +13,7 @@
 #include "mc/deps/core/math/Vec3.h"
 #include "mc/world/actor/Mob.h"
 #include "mc/deps/game_refs/WeakRef.h"
+#include "mc/deps/ecs/gamerefs_entity/EntityContext.h"
 #include "mc/scripting/ServerScriptManager.h"
 #include "mc/scripting/PluginExecutionGroup.h"
 #include "mc/world/events/EventResult.h"
@@ -109,7 +110,8 @@ LL_TYPE_INSTANCE_HOOK(
     bool                             surface,
     bool                             fromSpawner
 ) {
-    if (id.getCanonicalName().getString() != TARGET && id.getCanonicalName().getString() != PLAYER) return nullptr;
+    std::string name = id.mFullName;
+    if (name != TARGET && name != PLAYER) return nullptr;
     return origin(region, id, spawner, pos, naturalSpawn, surface, fromSpawner);
 }
 
@@ -121,7 +123,8 @@ LL_TYPE_INSTANCE_HOOK(
     bool,
     WeakEntityRef entityRef
 ) {
-    auto actor = Actor::tryGetFromEntity(entityRef, true);
+    auto& ctx = entityRef.get();
+    auto actor = Actor::tryGetFromEntity(ctx, true);
     if (actor && actor->getTypeName() == TARGET) return false;
     return origin(entityRef);
 }
@@ -134,7 +137,8 @@ LL_TYPE_INSTANCE_HOOK(
     bool,
     WeakEntityRef entityRef
 ) {
-    auto actor = Actor::tryGetFromEntity(entityRef, true);
+    auto& ctx = entityRef.get();
+    auto actor = Actor::tryGetFromEntity(ctx, true);
     if (actor && actor->getTypeName() == TARGET) return false;
     return origin(entityRef);
 }
@@ -162,16 +166,6 @@ LL_TYPE_INSTANCE_HOOK(
 }
 
 LL_TYPE_INSTANCE_HOOK(
-    ScriptLoadPluginsHook,
-    HookPriority::Highest,
-    ServerScriptManager,
-    &ServerScriptManager::_loadPlugins,
-    void,
-    Level& serverLevel,
-    bool fromReload
-) {}
-
-LL_TYPE_INSTANCE_HOOK(
     ScriptRunPluginsHook,
     HookPriority::Highest,
     ServerScriptManager,
@@ -192,12 +186,11 @@ LL_AUTO_TYPE_INSTANCE_HOOK_REGISTER(RemoveEntityFromChunkHook)
 LL_AUTO_TYPE_INSTANCE_HOOK_REGISTER(RemoveEntityFromWorldHook)
 LL_AUTO_TYPE_INSTANCE_HOOK_REGISTER(ScriptTickHook)
 LL_AUTO_TYPE_INSTANCE_HOOK_REGISTER(ScriptInitHook)
-LL_AUTO_TYPE_INSTANCE_HOOK_REGISTER(ScriptLoadPluginsHook)
 LL_AUTO_TYPE_INSTANCE_HOOK_REGISTER(ScriptRunPluginsHook)
 
 void registerEvents() {
-    EventBus::getInstance().emplaceListener<ActorHurtEvent>(
-        [](ActorHurtEvent& ev) {
+    ll::event::EventBus::getInstance().emplaceListener<ll::event::ActorHurtEvent>(
+        [](ll::event::ActorHurtEvent& ev) {
             if (ev.self().getTypeName() == TARGET) {
                 ev.cancel();
             }
