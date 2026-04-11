@@ -2,7 +2,7 @@ add_rules("mode.debug", "mode.release")
 
 add_repositories("levimc-repo https://github.com/LiteLDev/xmake-repo.git")
 
-add_requires("levilamina 0.12.1")
+add_requires("levilamina 0.14.0")
 add_requires("levibuildscript")
 
 if not has_config("vs_runtime") then
