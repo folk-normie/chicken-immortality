@@ -1,7 +1,11 @@
 {
-    "name": "${modName}",
-    "entry": "${modFile}",
-    "version": "${modVersion}",
-    "type": "native",
-    "platform": "${modPlatform}"
+    "name": "ChickenImmortality",
+    "version": "1.0.0",
+    "entry": "plugin.dll",
+    "dependencies": [
+        {
+            "name": "LeviLamina",
+            "version": ">=0.13.0"
+        }
+    ]
 }

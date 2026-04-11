@@ -1,32 +1,24 @@
-#include "mod/MyMod.h"
+#include "MyMod.h"
+#include "ll/api/plugin/NativePlugin.h"
+#include "ll/api/plugin/RegisterHelper.h"
 
-#include "ll/api/mod/RegisterHelper.h"
-
-namespace my_mod {
-
-MyMod& MyMod::getInstance() {
-    static MyMod instance;
-    return instance;
+namespace {
+struct PluginInstance {
+    static PluginInstance& getInstance() {
+        static PluginInstance instance;
+        return instance;
+    }
+    bool load(ll::plugin::NativePlugin& self) {
+        return true;
+    }
+    bool enable(ll::plugin::NativePlugin& self) {
+        registerEvents();
+        return true;
+    }
+    bool disable(ll::plugin::NativePlugin& self) {
+        return true;
+    }
+};
 }
 
-bool MyMod::load() {
-    getSelf().getLogger().debug("Loading...");
-    // Code for loading the mod goes here.
-    return true;
-}
-
-bool MyMod::enable() {
-    getSelf().getLogger().debug("Enabling...");
-    // Code for enabling the mod goes here.
-    return true;
-}
-
-bool MyMod::disable() {
-    getSelf().getLogger().debug("Disabling...");
-    // Code for disabling the mod goes here.
-    return true;
-}
-
-} // namespace my_mod
-
-LL_REGISTER_MOD(my_mod::MyMod, my_mod::MyMod::getInstance());
+LL_REGISTER_PLUGIN(PluginInstance, PluginInstance::getInstance());
