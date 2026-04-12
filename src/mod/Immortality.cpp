@@ -24,7 +24,7 @@
 #define TARGET "minecraft:chicken"
 #define PLAYER "minecraft:player"
 
-LL_AUTO_INSTANCE_HOOK(
+LL_AUTO_TYPE_INSTANCE_HOOK(
     ActorTeleportHook,
     ll::memory::HookPriority::Highest,
     Actor,
@@ -37,7 +37,7 @@ LL_AUTO_INSTANCE_HOOK(
     origin(pos, dimId);
 }
 
-LL_AUTO_INSTANCE_HOOK(
+LL_AUTO_TYPE_INSTANCE_HOOK(
     ActorTeleportRotationHook,
     ll::memory::HookPriority::Highest,
     Actor,
@@ -51,7 +51,7 @@ LL_AUTO_INSTANCE_HOOK(
     origin(pos, dimId, rotation);
 }
 
-LL_AUTO_INSTANCE_HOOK(
+LL_AUTO_TYPE_INSTANCE_HOOK(
     ActorDespawnHook,
     ll::memory::HookPriority::Highest,
     Actor,
@@ -62,7 +62,7 @@ LL_AUTO_INSTANCE_HOOK(
     origin();
 }
 
-LL_AUTO_INSTANCE_HOOK(
+LL_AUTO_TYPE_INSTANCE_HOOK(
     ActorKillHook,
     ll::memory::HookPriority::Highest,
     Actor,
@@ -73,7 +73,7 @@ LL_AUTO_INSTANCE_HOOK(
     origin();
 }
 
-LL_AUTO_INSTANCE_HOOK(
+LL_AUTO_TYPE_INSTANCE_HOOK(
     ActorDieHook,
     ll::memory::HookPriority::Highest,
     Actor,
@@ -85,7 +85,7 @@ LL_AUTO_INSTANCE_HOOK(
     origin(source);
 }
 
-LL_AUTO_INSTANCE_HOOK(
+LL_AUTO_TYPE_INSTANCE_HOOK(
     ActorChangeDimHook,
     ll::memory::HookPriority::Highest,
     Actor,
@@ -97,7 +97,7 @@ LL_AUTO_INSTANCE_HOOK(
     origin(toId);
 }
 
-LL_AUTO_STATIC_HOOK(
+LL_AUTO_TYPE_STATIC_HOOK(
     ChickenSpawnProtectHook,
     ll::memory::HookPriority::Highest,
     Spawner,
@@ -116,7 +116,7 @@ LL_AUTO_STATIC_HOOK(
     return origin(region, id, spawner, pos, naturalSpawn, surface, fromSpawner);
 }
 
-LL_AUTO_STATIC_HOOK(
+LL_AUTO_TYPE_STATIC_HOOK(
     RemoveEntityFromChunkHook,
     ll::memory::HookPriority::Highest,
     LevelChunk,
@@ -131,7 +131,7 @@ LL_AUTO_STATIC_HOOK(
     return origin(entityRef);
 }
 
-LL_AUTO_STATIC_HOOK(
+LL_AUTO_TYPE_STATIC_HOOK(
     RemoveEntityFromWorldHook,
     ll::memory::HookPriority::Highest,
     LevelChunk,
@@ -146,7 +146,7 @@ LL_AUTO_STATIC_HOOK(
     return origin(entityRef);
 }
 
-LL_AUTO_STATIC_HOOK(
+LL_AUTO_TYPE_STATIC_HOOK(
     ScriptTickHook,
     ll::memory::HookPriority::Highest,
     ServerScriptManager,
@@ -157,7 +157,7 @@ LL_AUTO_STATIC_HOOK(
     return EventResult::StopProcessing;
 }
 
-LL_AUTO_STATIC_HOOK(
+LL_AUTO_TYPE_STATIC_HOOK(
     ScriptInitHook,
     ll::memory::HookPriority::Highest,
     ServerScriptManager,
@@ -168,7 +168,7 @@ LL_AUTO_STATIC_HOOK(
     return EventResult::StopProcessing;
 }
 
-LL_AUTO_STATIC_HOOK(
+LL_AUTO_TYPE_STATIC_HOOK(
     ScriptRunPluginsHook,
     ll::memory::HookPriority::Highest,
     ServerScriptManager,
