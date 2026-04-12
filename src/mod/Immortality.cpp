@@ -134,8 +134,9 @@ LL_AUTO_TYPE_INSTANCE_HOOK(
     bool,
     WeakEntityRef entityRef
 ) {
-    Actor* actor = static_cast<Actor*>(entityRef);
-
+    if (!entityRef) return origin(entityRef);
+    
+    Actor* actor = entityRef.entity();
     if (actor && actor->getTypeName() == TARGET)
         return false;
 
@@ -150,8 +151,9 @@ LL_AUTO_TYPE_INSTANCE_HOOK(
     bool,
     WeakEntityRef entityRef
 ) {
-    Actor* actor = static_cast<Actor*>(entityRef);
-
+    if (!entityRef) return origin(entityRef);
+    
+    Actor* actor = entityRef.entity();
     if (actor && actor->getTypeName() == TARGET)
         return false;
 
