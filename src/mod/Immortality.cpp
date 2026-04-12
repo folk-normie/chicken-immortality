@@ -13,9 +13,13 @@
 #include "mc/deps/core/math/Vec3.h"
 #include "mc/world/actor/Mob.h"
 #include "mc/deps/game_refs/WeakRef.h"
-#include "mc/deps/ecs/gamerefs_entity/EntityContext.h"
 #include "mc/deps/ecs/WeakEntityRef.h"
+#include "mc/deps/ecs/gamerefs_entity/EntityContext.h"
+#include "mc/scripting/ServerScriptManager.h"
+#include "mc/scripting/PluginExecutionGroup.h"
+#include "mc/world/events/EventResult.h"
 #include "mc/world/level/Level.h"
+#include "mc/server/ServerInstance.h"
 
 #define TARGET "minecraft:chicken"
 #define PLAYER "minecraft:player"
@@ -93,7 +97,7 @@ LL_AUTO_TYPE_INSTANCE_HOOK(
     origin(toId);
 }
 
-LL_AUTO_TYPE_STATIC_HOOK(
+LL_AUTO_TYPE_INSTANCE_HOOK(
     ChickenSpawnProtectHook,
     ll::memory::HookPriority::Highest,
     Spawner,
@@ -112,7 +116,7 @@ LL_AUTO_TYPE_STATIC_HOOK(
     return origin(region, id, spawner, pos, naturalSpawn, surface, fromSpawner);
 }
 
-LL_AUTO_TYPE_STATIC_HOOK(
+LL_AUTO_TYPE_INSTANCE_HOOK(
     RemoveEntityFromChunkHook,
     ll::memory::HookPriority::Highest,
     LevelChunk,
@@ -120,14 +124,15 @@ LL_AUTO_TYPE_STATIC_HOOK(
     bool,
     WeakEntityRef entityRef
 ) {
-    auto ctx = entityRef.lock();
-    if (!ctx) return origin(entityRef);
-    auto actor = Actor::tryGetFromEntity(*ctx, true);
-    if (actor && actor->getTypeName() == TARGET) return false;
+    if (entityRef) {
+        auto& ctx = entityRef.get();
+        auto actor = Actor::tryGetFromEntity(ctx, true);
+        if (actor && actor->getTypeName() == TARGET) return false;
+    }
     return origin(entityRef);
 }
 
-LL_AUTO_TYPE_STATIC_HOOK(
+LL_AUTO_TYPE_INSTANCE_HOOK(
     RemoveEntityFromWorldHook,
     ll::memory::HookPriority::Highest,
     LevelChunk,
@@ -135,12 +140,45 @@ LL_AUTO_TYPE_STATIC_HOOK(
     bool,
     WeakEntityRef entityRef
 ) {
-    auto ctx = entityRef.lock();
-    if (!ctx) return origin(entityRef);
-    auto actor = Actor::tryGetFromEntity(*ctx, true);
-    if (actor && actor->getTypeName() == TARGET) return false;
+    if (entityRef) {
+        auto& ctx = entityRef.get();
+        auto actor = Actor::tryGetFromEntity(ctx, true);
+        if (actor && actor->getTypeName() == TARGET) return false;
+    }
     return origin(entityRef);
 }
+
+LL_AUTO_TYPE_INSTANCE_HOOK(
+    ScriptTickHook,
+    ll::memory::HookPriority::Highest,
+    ServerScriptManager,
+    &ServerScriptManager::$onServerUpdateEnd,
+    EventResult,
+    ServerInstance& instance
+) {
+    return EventResult::StopProcessing;
+}
+
+LL_AUTO_TYPE_INSTANCE_HOOK(
+    ScriptInitHook,
+    ll::memory::HookPriority::Highest,
+    ServerScriptManager,
+    &ServerScriptManager::$onServerThreadStarted,
+    EventResult,
+    ServerInstance& instance
+) {
+    return EventResult::StopProcessing;
+}
+
+LL_AUTO_TYPE_INSTANCE_HOOK(
+    ScriptRunPluginsHook,
+    ll::memory::HookPriority::Highest,
+    ServerScriptManager,
+    &ServerScriptManager::_runPlugins,
+    void,
+    PluginExecutionGroup exeGroup,
+    ServerInstance& serverInstance
+) {}
 
 void registerEvents() {
     ll::event::EventBus::getInstance().emplaceListener<ll::event::ActorHurtEvent>(
