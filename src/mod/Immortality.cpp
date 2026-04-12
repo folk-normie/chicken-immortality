@@ -168,17 +168,6 @@ LL_AUTO_TYPE_STATIC_HOOK(
     return EventResult::StopProcessing;
 }
 
-LL_AUTO_TYPE_STATIC_HOOK(
-    ScriptRunPluginsHook,
-    ll::memory::HookPriority::Highest,
-    ServerScriptManager,
-    &ServerScriptManager::_runPlugins,
-    void,
-    PluginExecutionGroup exeGroup,
-    ServerInstance& serverInstance
-) {
-}
-
 void registerEvents() {
     ll::event::EventBus::getInstance().emplaceListener<ll::event::ActorHurtEvent>(
         [](ll::event::ActorHurtEvent& ev) {
