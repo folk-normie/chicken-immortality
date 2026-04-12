@@ -97,88 +97,71 @@ LL_AUTO_INSTANCE_HOOK(
     origin(toId);
 }
 
-LL_AUTO_INSTANCE_HOOK(
+LL_AUTO_TYPE_HOOK(
     ChickenSpawnProtectHook,
     HookPriority::Highest,
     Spawner,
-    &Spawner::$spawnMob,
-    Mob*,
-    BlockSource&                     region,
-    ActorDefinitionIdentifier const& id,
-    Actor*                           spawner,
-    Vec3 const&                      pos,
-    bool                             naturalSpawn,
-    bool                             surface,
-    bool                             fromSpawner
+    Mob*(BlockSource&, ActorDefinitionIdentifier const&, Actor*, Vec3 const&, bool, bool, bool)
 ) {
+    auto& [region, id, spawner, pos, naturalSpawn, surface, fromSpawner] = args;
     std::string name = id.mFullName;
     if (name != TARGET && name != PLAYER) return nullptr;
     return origin(region, id, spawner, pos, naturalSpawn, surface, fromSpawner);
 }
 
-LL_AUTO_INSTANCE_HOOK(
+LL_AUTO_TYPE_HOOK(
     RemoveEntityFromChunkHook,
     HookPriority::Highest,
     LevelChunk,
-    &LevelChunk::removeEntityFromChunk,
-    bool,
-    WeakEntityRef entityRef
+    bool(WeakEntityRef)
 ) {
+    auto& [entityRef] = args;
     auto ctx = entityRef.lock();
     if (!ctx) return origin(entityRef);
-    
     auto actor = Actor::tryGetFromEntity(*ctx, true);
     if (actor && actor->getTypeName() == TARGET) return false;
     return origin(entityRef);
 }
 
-LL_AUTO_INSTANCE_HOOK(
+LL_AUTO_TYPE_HOOK(
     RemoveEntityFromWorldHook,
     HookPriority::Highest,
     LevelChunk,
-    &LevelChunk::removeEntityFromWorld,
-    bool,
-    WeakEntityRef entityRef
+    bool(WeakEntityRef)
 ) {
+    auto& [entityRef] = args;
     auto ctx = entityRef.lock();
     if (!ctx) return origin(entityRef);
-    
     auto actor = Actor::tryGetFromEntity(*ctx, true);
     if (actor && actor->getTypeName() == TARGET) return false;
     return origin(entityRef);
 }
 
-LL_AUTO_INSTANCE_HOOK(
+LL_AUTO_TYPE_HOOK(
     ScriptTickHook,
     HookPriority::Highest,
     ServerScriptManager,
-    &ServerScriptManager::$onServerUpdateEnd,
-    EventResult,
-    ServerInstance& instance
+    EventResult(ServerInstance&)
 ) {
     return EventResult::StopProcessing;
 }
 
-LL_AUTO_INSTANCE_HOOK(
+LL_AUTO_TYPE_HOOK(
     ScriptInitHook,
     HookPriority::Highest,
     ServerScriptManager,
-    &ServerScriptManager::$onServerThreadStarted,
-    EventResult,
-    ServerInstance& instance
+    EventResult(ServerInstance&)
 ) {
     return EventResult::StopProcessing;
 }
 
-LL_AUTO_INSTANCE_HOOK(
+LL_AUTO_TYPE_HOOK(
     ScriptRunPluginsHook,
     HookPriority::Highest,
     ServerScriptManager,
-    &ServerScriptManager::_runPlugins,
-    void,
-    PluginExecutionGroup exeGroup,
-    ServerInstance& serverInstance
-) {}
+    void(PluginExecutionGroup, ServerInstance&)
+) {
+}
 
 void registerEvents() {
     ll::event::EventBus::getInstance().emplaceListener<ll::event::ActorHurtEvent>(
