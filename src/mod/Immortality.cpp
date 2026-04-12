@@ -26,7 +26,7 @@
 
 LL_AUTO_INSTANCE_HOOK(
     ActorTeleportHook,
-    HookPriority::Highest,
+    ll::memory::HookPriority::Highest,
     Actor,
     &Actor::teleport,
     void,
@@ -39,7 +39,7 @@ LL_AUTO_INSTANCE_HOOK(
 
 LL_AUTO_INSTANCE_HOOK(
     ActorTeleportRotationHook,
-    HookPriority::Highest,
+    ll::memory::HookPriority::Highest,
     Actor,
     &Actor::teleport,
     void,
@@ -53,7 +53,7 @@ LL_AUTO_INSTANCE_HOOK(
 
 LL_AUTO_INSTANCE_HOOK(
     ActorDespawnHook,
-    HookPriority::Highest,
+    ll::memory::HookPriority::Highest,
     Actor,
     &Actor::$despawn,
     void
@@ -64,7 +64,7 @@ LL_AUTO_INSTANCE_HOOK(
 
 LL_AUTO_INSTANCE_HOOK(
     ActorKillHook,
-    HookPriority::Highest,
+    ll::memory::HookPriority::Highest,
     Actor,
     &Actor::$kill,
     void
@@ -75,7 +75,7 @@ LL_AUTO_INSTANCE_HOOK(
 
 LL_AUTO_INSTANCE_HOOK(
     ActorDieHook,
-    HookPriority::Highest,
+    ll::memory::HookPriority::Highest,
     Actor,
     &Actor::$die,
     void,
@@ -87,7 +87,7 @@ LL_AUTO_INSTANCE_HOOK(
 
 LL_AUTO_INSTANCE_HOOK(
     ActorChangeDimHook,
-    HookPriority::Highest,
+    ll::memory::HookPriority::Highest,
     Actor,
     &Actor::$changeDimension,
     void,
@@ -97,25 +97,33 @@ LL_AUTO_INSTANCE_HOOK(
     origin(toId);
 }
 
-LL_AUTO_TYPE_HOOK(
+LL_AUTO_STATIC_HOOK(
     ChickenSpawnProtectHook,
-    HookPriority::Highest,
+    ll::memory::HookPriority::Highest,
     Spawner,
-    Mob*(BlockSource&, ActorDefinitionIdentifier const&, Actor*, Vec3 const&, bool, bool, bool)
+    &Spawner::$spawnMob,
+    Mob*,
+    BlockSource&                     region,
+    ActorDefinitionIdentifier const& id,
+    Actor*                           spawner,
+    Vec3 const&                      pos,
+    bool                             naturalSpawn,
+    bool                             surface,
+    bool                             fromSpawner
 ) {
-    auto& [region, id, spawner, pos, naturalSpawn, surface, fromSpawner] = args;
     std::string name = id.mFullName;
     if (name != TARGET && name != PLAYER) return nullptr;
     return origin(region, id, spawner, pos, naturalSpawn, surface, fromSpawner);
 }
 
-LL_AUTO_TYPE_HOOK(
+LL_AUTO_STATIC_HOOK(
     RemoveEntityFromChunkHook,
-    HookPriority::Highest,
+    ll::memory::HookPriority::Highest,
     LevelChunk,
-    bool(WeakEntityRef)
+    &LevelChunk::removeEntityFromChunk,
+    bool,
+    WeakEntityRef entityRef
 ) {
-    auto& [entityRef] = args;
     auto ctx = entityRef.lock();
     if (!ctx) return origin(entityRef);
     auto actor = Actor::tryGetFromEntity(*ctx, true);
@@ -123,13 +131,14 @@ LL_AUTO_TYPE_HOOK(
     return origin(entityRef);
 }
 
-LL_AUTO_TYPE_HOOK(
+LL_AUTO_STATIC_HOOK(
     RemoveEntityFromWorldHook,
-    HookPriority::Highest,
+    ll::memory::HookPriority::Highest,
     LevelChunk,
-    bool(WeakEntityRef)
+    &LevelChunk::removeEntityFromWorld,
+    bool,
+    WeakEntityRef entityRef
 ) {
-    auto& [entityRef] = args;
     auto ctx = entityRef.lock();
     if (!ctx) return origin(entityRef);
     auto actor = Actor::tryGetFromEntity(*ctx, true);
@@ -137,29 +146,36 @@ LL_AUTO_TYPE_HOOK(
     return origin(entityRef);
 }
 
-LL_AUTO_TYPE_HOOK(
+LL_AUTO_STATIC_HOOK(
     ScriptTickHook,
-    HookPriority::Highest,
+    ll::memory::HookPriority::Highest,
     ServerScriptManager,
-    EventResult(ServerInstance&)
+    &ServerScriptManager::$onServerUpdateEnd,
+    EventResult,
+    ServerInstance& instance
 ) {
     return EventResult::StopProcessing;
 }
 
-LL_AUTO_TYPE_HOOK(
+LL_AUTO_STATIC_HOOK(
     ScriptInitHook,
-    HookPriority::Highest,
+    ll::memory::HookPriority::Highest,
     ServerScriptManager,
-    EventResult(ServerInstance&)
+    &ServerScriptManager::$onServerThreadStarted,
+    EventResult,
+    ServerInstance& instance
 ) {
     return EventResult::StopProcessing;
 }
 
-LL_AUTO_TYPE_HOOK(
+LL_AUTO_STATIC_HOOK(
     ScriptRunPluginsHook,
-    HookPriority::Highest,
+    ll::memory::HookPriority::Highest,
     ServerScriptManager,
-    void(PluginExecutionGroup, ServerInstance&)
+    &ServerScriptManager::_runPlugins,
+    void,
+    PluginExecutionGroup exeGroup,
+    ServerInstance& serverInstance
 ) {
 }
 
