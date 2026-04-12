@@ -15,11 +15,7 @@
 #include "mc/deps/game_refs/WeakRef.h"
 #include "mc/deps/ecs/gamerefs_entity/EntityContext.h"
 #include "mc/deps/ecs/WeakEntityRef.h"
-#include "mc/scripting/ServerScriptManager.h"
-#include "mc/scripting/PluginExecutionGroup.h"
-#include "mc/world/events/EventResult.h"
 #include "mc/world/level/Level.h"
-#include "mc/server/ServerInstance.h"
 
 #define TARGET "minecraft:chicken"
 #define PLAYER "minecraft:player"
@@ -144,28 +140,6 @@ LL_AUTO_TYPE_STATIC_HOOK(
     auto actor = Actor::tryGetFromEntity(*ctx, true);
     if (actor && actor->getTypeName() == TARGET) return false;
     return origin(entityRef);
-}
-
-LL_AUTO_TYPE_STATIC_HOOK(
-    ScriptTickHook,
-    ll::memory::HookPriority::Highest,
-    ServerScriptManager,
-    &ServerScriptManager::$onServerUpdateEnd,
-    EventResult,
-    ServerInstance& instance
-) {
-    return EventResult::StopProcessing;
-}
-
-LL_AUTO_TYPE_STATIC_HOOK(
-    ScriptInitHook,
-    ll::memory::HookPriority::Highest,
-    ServerScriptManager,
-    &ServerScriptManager::$onServerThreadStarted,
-    EventResult,
-    ServerInstance& instance
-) {
-    return EventResult::StopProcessing;
 }
 
 void registerEvents() {
