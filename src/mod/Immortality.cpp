@@ -2,23 +2,35 @@
 #include "ll/api/memory/Hook.h"
 #include "ll/api/event/EventBus.h"
 #include "ll/api/event/entity/ActorHurtEvent.h"
+
 #include "mc/world/actor/Actor.h"
 #include "mc/world/actor/ActorDamageSource.h"
 #include "mc/world/actor/ActorDefinitionIdentifier.h"
+
 #include "mc/world/level/BlockSource.h"
 #include "mc/world/level/Spawner.h"
 #include "mc/world/level/chunk/LevelChunk.h"
+
 #include "mc/deps/core/math/Vec2.h"
 #include "mc/deps/core/math/Vec3.h"
+
 #include "mc/world/actor/Mob.h"
 #include "mc/deps/ecs/WeakEntityRef.h"
+
 #include "mc/scripting/ServerScriptManager.h"
 #include "mc/scripting/PluginExecutionGroup.h"
+
 #include "mc/world/events/EventResult.h"
 #include "mc/server/ServerInstance.h"
 
 #define TARGET "minecraft:chicken"
 #define PLAYER "minecraft:player"
+
+static Actor* resolveActor(WeakEntityRef const& ref) {
+    if (!ref) return nullptr;
+    auto& ctx = ref.get();
+    return Actor::tryGetFromEntity(ctx, true);
+}
 
 LL_AUTO_TYPE_INSTANCE_HOOK(
     ActorTeleportHook,
@@ -120,10 +132,8 @@ LL_AUTO_TYPE_INSTANCE_HOOK(
     bool,
     WeakEntityRef entityRef
 ) {
-    if (entityRef) {
-        auto actor = Actor::tryGetFromEntity(entityRef, true);
-        if (actor && actor->getTypeName() == TARGET) return false;
-    }
+    Actor* actor = resolveActor(entityRef);
+    if (actor && actor->getTypeName() == TARGET) return false;
     return origin(entityRef);
 }
 
@@ -135,10 +145,8 @@ LL_AUTO_TYPE_INSTANCE_HOOK(
     bool,
     WeakEntityRef entityRef
 ) {
-    if (entityRef) {
-        auto actor = Actor::tryGetFromEntity(entityRef, true);
-        if (actor && actor->getTypeName() == TARGET) return false;
-    }
+    Actor* actor = resolveActor(entityRef);
+    if (actor && actor->getTypeName() == TARGET) return false;
     return origin(entityRef);
 }
 
