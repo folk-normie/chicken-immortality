@@ -25,6 +25,8 @@
 
 #define TARGET "minecraft:chicken"
 #define PLAYER "minecraft:player"
+#define NETHER 1
+#define END 2
 
 static Actor* resolveActor(WeakEntityRef const& ref) {
     if (!ref) return nullptr;
@@ -41,6 +43,7 @@ LL_AUTO_TYPE_INSTANCE_HOOK(
     DimensionType dimId
 ) {
     if (getTypeName() == TARGET) return;
+    if (getTypeName() == PLAYER) return;
     origin(pos, dimId);
 }
 
@@ -55,6 +58,7 @@ LL_AUTO_TYPE_INSTANCE_HOOK(
     Vec2 const& rotation
 ) {
     if (getTypeName() == TARGET) return;
+    if (getTypeName() == PLAYER) return;
     origin(pos, dimId, rotation);
 }
 
@@ -101,6 +105,7 @@ LL_AUTO_TYPE_INSTANCE_HOOK(
     DimensionType toId
 ) {
     if (getTypeName() == TARGET) return;
+    if (getTypeName() == PLAYER && (toId == NETHER || toId == END)) return;
     origin(toId);
 }
 
@@ -120,10 +125,10 @@ LL_AUTO_TYPE_INSTANCE_HOOK(
 ) {
     std::string name = id.mFullName;
 
-    if (name != TARGET && name != PLAYER)
+    if (name == TARGET || name == PLAYER)
         return origin(region, id, spawner, pos, naturalSpawn, surface, fromSpawner);
 
-    return origin(region, id, spawner, pos, naturalSpawn, surface, fromSpawner);
+    return nullptr;
 }
 
 LL_AUTO_TYPE_INSTANCE_HOOK(
@@ -189,7 +194,6 @@ LL_AUTO_TYPE_INSTANCE_HOOK(
     PluginExecutionGroup exeGroup,
     ServerInstance& serverInstance
 ) {
-    origin(exeGroup, serverInstance);
 }
 
 void registerEvents() {
