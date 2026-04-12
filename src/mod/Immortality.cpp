@@ -27,8 +27,8 @@
 #define PLAYER "minecraft:player"
 
 static Actor* resolveActor(WeakEntityRef const& ref) {
-    if (ref == WeakEntityRef()) return nullptr;
-    return ref.tryUnwrap<Actor>();
+    if (!ref) return nullptr;
+    return ref.get();
 }
 
 LL_AUTO_TYPE_INSTANCE_HOOK(
@@ -119,7 +119,10 @@ LL_AUTO_TYPE_INSTANCE_HOOK(
     bool fromSpawner
 ) {
     std::string name = id.mFullName;
-    if (name != TARGET && name != PLAYER) return nullptr;
+
+    if (name != TARGET && name != PLAYER)
+        return origin(region, id, spawner, pos, naturalSpawn, surface, fromSpawner);
+
     return origin(region, id, spawner, pos, naturalSpawn, surface, fromSpawner);
 }
 
@@ -132,7 +135,10 @@ LL_AUTO_TYPE_INSTANCE_HOOK(
     WeakEntityRef entityRef
 ) {
     Actor* actor = resolveActor(entityRef);
-    if (actor && actor->getTypeName() == TARGET) return false;
+
+    if (actor && actor->getTypeName() == TARGET)
+        return false;
+
     return origin(entityRef);
 }
 
@@ -145,7 +151,10 @@ LL_AUTO_TYPE_INSTANCE_HOOK(
     WeakEntityRef entityRef
 ) {
     Actor* actor = resolveActor(entityRef);
-    if (actor && actor->getTypeName() == TARGET) return false;
+
+    if (actor && actor->getTypeName() == TARGET)
+        return false;
+
     return origin(entityRef);
 }
 
@@ -180,6 +189,7 @@ LL_AUTO_TYPE_INSTANCE_HOOK(
     PluginExecutionGroup exeGroup,
     ServerInstance& serverInstance
 ) {
+    origin(exeGroup, serverInstance);
 }
 
 void registerEvents() {
