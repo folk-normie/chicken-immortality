@@ -27,11 +27,8 @@
 #define PLAYER "minecraft:player"
 
 static Actor* resolveActor(WeakEntityRef const& ref) {
-    try {
-        return Actor::tryGetFromEntity(ref, true);
-    } catch (...) {
-        return nullptr;
-    }
+    if (!ref) return nullptr;
+    return Actor::tryGetFromEntity(ref, true);
 }
 
 LL_AUTO_TYPE_INSTANCE_HOOK(
@@ -134,7 +131,7 @@ LL_AUTO_TYPE_INSTANCE_HOOK(
     bool,
     WeakEntityRef entityRef
 ) {
-    auto actor = resolveActor(entityRef);
+    Actor* actor = resolveActor(entityRef);
     if (actor && actor->getTypeName() == TARGET) return false;
     return origin(entityRef);
 }
@@ -147,7 +144,7 @@ LL_AUTO_TYPE_INSTANCE_HOOK(
     bool,
     WeakEntityRef entityRef
 ) {
-    auto actor = resolveActor(entityRef);
+    Actor* actor = resolveActor(entityRef);
     if (actor && actor->getTypeName() == TARGET) return false;
     return origin(entityRef);
 }
