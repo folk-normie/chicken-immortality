@@ -14,6 +14,7 @@
 #include "mc/world/actor/Mob.h"
 #include "mc/deps/game_refs/WeakRef.h"
 #include "mc/deps/ecs/gamerefs_entity/EntityContext.h"
+#include "mc/deps/ecs/WeakEntityRef.h"
 #include "mc/scripting/ServerScriptManager.h"
 #include "mc/scripting/PluginExecutionGroup.h"
 #include "mc/world/events/EventResult.h"
@@ -23,7 +24,7 @@
 #define TARGET "minecraft:chicken"
 #define PLAYER "minecraft:player"
 
-LL_TYPE_INSTANCE_HOOK(
+LL_AUTO_INSTANCE_HOOK(
     ActorTeleportHook,
     HookPriority::Highest,
     Actor,
@@ -36,7 +37,7 @@ LL_TYPE_INSTANCE_HOOK(
     origin(pos, dimId);
 }
 
-LL_TYPE_INSTANCE_HOOK(
+LL_AUTO_INSTANCE_HOOK(
     ActorTeleportRotationHook,
     HookPriority::Highest,
     Actor,
@@ -50,7 +51,7 @@ LL_TYPE_INSTANCE_HOOK(
     origin(pos, dimId, rotation);
 }
 
-LL_TYPE_INSTANCE_HOOK(
+LL_AUTO_INSTANCE_HOOK(
     ActorDespawnHook,
     HookPriority::Highest,
     Actor,
@@ -61,7 +62,7 @@ LL_TYPE_INSTANCE_HOOK(
     origin();
 }
 
-LL_TYPE_INSTANCE_HOOK(
+LL_AUTO_INSTANCE_HOOK(
     ActorKillHook,
     HookPriority::Highest,
     Actor,
@@ -72,7 +73,7 @@ LL_TYPE_INSTANCE_HOOK(
     origin();
 }
 
-LL_TYPE_INSTANCE_HOOK(
+LL_AUTO_INSTANCE_HOOK(
     ActorDieHook,
     HookPriority::Highest,
     Actor,
@@ -84,7 +85,7 @@ LL_TYPE_INSTANCE_HOOK(
     origin(source);
 }
 
-LL_TYPE_INSTANCE_HOOK(
+LL_AUTO_INSTANCE_HOOK(
     ActorChangeDimHook,
     HookPriority::Highest,
     Actor,
@@ -96,7 +97,7 @@ LL_TYPE_INSTANCE_HOOK(
     origin(toId);
 }
 
-LL_TYPE_INSTANCE_HOOK(
+LL_AUTO_INSTANCE_HOOK(
     ChickenSpawnProtectHook,
     HookPriority::Highest,
     Spawner,
@@ -115,7 +116,7 @@ LL_TYPE_INSTANCE_HOOK(
     return origin(region, id, spawner, pos, naturalSpawn, surface, fromSpawner);
 }
 
-LL_TYPE_INSTANCE_HOOK(
+LL_AUTO_INSTANCE_HOOK(
     RemoveEntityFromChunkHook,
     HookPriority::Highest,
     LevelChunk,
@@ -123,13 +124,15 @@ LL_TYPE_INSTANCE_HOOK(
     bool,
     WeakEntityRef entityRef
 ) {
-    auto& ctx = entityRef.get();
-    auto actor = Actor::tryGetFromEntity(ctx, true);
+    auto ctx = entityRef.lock();
+    if (!ctx) return origin(entityRef);
+    
+    auto actor = Actor::tryGetFromEntity(*ctx, true);
     if (actor && actor->getTypeName() == TARGET) return false;
     return origin(entityRef);
 }
 
-LL_TYPE_INSTANCE_HOOK(
+LL_AUTO_INSTANCE_HOOK(
     RemoveEntityFromWorldHook,
     HookPriority::Highest,
     LevelChunk,
@@ -137,13 +140,15 @@ LL_TYPE_INSTANCE_HOOK(
     bool,
     WeakEntityRef entityRef
 ) {
-    auto& ctx = entityRef.get();
-    auto actor = Actor::tryGetFromEntity(ctx, true);
+    auto ctx = entityRef.lock();
+    if (!ctx) return origin(entityRef);
+    
+    auto actor = Actor::tryGetFromEntity(*ctx, true);
     if (actor && actor->getTypeName() == TARGET) return false;
     return origin(entityRef);
 }
 
-LL_TYPE_INSTANCE_HOOK(
+LL_AUTO_INSTANCE_HOOK(
     ScriptTickHook,
     HookPriority::Highest,
     ServerScriptManager,
@@ -154,7 +159,7 @@ LL_TYPE_INSTANCE_HOOK(
     return EventResult::StopProcessing;
 }
 
-LL_TYPE_INSTANCE_HOOK(
+LL_AUTO_INSTANCE_HOOK(
     ScriptInitHook,
     HookPriority::Highest,
     ServerScriptManager,
@@ -165,7 +170,7 @@ LL_TYPE_INSTANCE_HOOK(
     return EventResult::StopProcessing;
 }
 
-LL_TYPE_INSTANCE_HOOK(
+LL_AUTO_INSTANCE_HOOK(
     ScriptRunPluginsHook,
     HookPriority::Highest,
     ServerScriptManager,
@@ -174,19 +179,6 @@ LL_TYPE_INSTANCE_HOOK(
     PluginExecutionGroup exeGroup,
     ServerInstance& serverInstance
 ) {}
-
-LL_AUTO_TYPE_INSTANCE_HOOK_REGISTER(ActorTeleportHook)
-LL_AUTO_TYPE_INSTANCE_HOOK_REGISTER(ActorTeleportRotationHook)
-LL_AUTO_TYPE_INSTANCE_HOOK_REGISTER(ActorDespawnHook)
-LL_AUTO_TYPE_INSTANCE_HOOK_REGISTER(ActorKillHook)
-LL_AUTO_TYPE_INSTANCE_HOOK_REGISTER(ActorDieHook)
-LL_AUTO_TYPE_INSTANCE_HOOK_REGISTER(ActorChangeDimHook)
-LL_AUTO_TYPE_INSTANCE_HOOK_REGISTER(ChickenSpawnProtectHook)
-LL_AUTO_TYPE_INSTANCE_HOOK_REGISTER(RemoveEntityFromChunkHook)
-LL_AUTO_TYPE_INSTANCE_HOOK_REGISTER(RemoveEntityFromWorldHook)
-LL_AUTO_TYPE_INSTANCE_HOOK_REGISTER(ScriptTickHook)
-LL_AUTO_TYPE_INSTANCE_HOOK_REGISTER(ScriptInitHook)
-LL_AUTO_TYPE_INSTANCE_HOOK_REGISTER(ScriptRunPluginsHook)
 
 void registerEvents() {
     ll::event::EventBus::getInstance().emplaceListener<ll::event::ActorHurtEvent>(
