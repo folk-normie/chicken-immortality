@@ -27,7 +27,8 @@
 #define PLAYER "minecraft:player"
 
 static Actor* resolveActor(WeakEntityRef const& ref) {
-    return Actor::tryGetFromEntity(ref, true);
+    if (ref == WeakEntityRef()) return nullptr;
+    return ref.tryUnwrap<Actor>();
 }
 
 LL_AUTO_TYPE_INSTANCE_HOOK(
@@ -178,7 +179,8 @@ LL_AUTO_TYPE_INSTANCE_HOOK(
     void,
     PluginExecutionGroup exeGroup,
     ServerInstance& serverInstance
-) {}
+) {
+}
 
 void registerEvents() {
     ll::event::EventBus::getInstance().emplaceListener<ll::event::ActorHurtEvent>(
