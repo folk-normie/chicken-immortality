@@ -28,11 +28,6 @@
 #define NETHER 1
 #define END 2
 
-static Actor* resolveActor(WeakEntityRef const& ref) {
-    if (!ref) return nullptr;
-    return ref.get();
-}
-
 LL_AUTO_TYPE_INSTANCE_HOOK(
     ActorTeleportHook,
     ll::memory::HookPriority::Highest,
@@ -139,7 +134,7 @@ LL_AUTO_TYPE_INSTANCE_HOOK(
     bool,
     WeakEntityRef entityRef
 ) {
-    Actor* actor = resolveActor(entityRef);
+    Actor* actor = static_cast<Actor*>(entityRef);
 
     if (actor && actor->getTypeName() == TARGET)
         return false;
@@ -155,7 +150,7 @@ LL_AUTO_TYPE_INSTANCE_HOOK(
     bool,
     WeakEntityRef entityRef
 ) {
-    Actor* actor = resolveActor(entityRef);
+    Actor* actor = static_cast<Actor*>(entityRef);
 
     if (actor && actor->getTypeName() == TARGET)
         return false;
