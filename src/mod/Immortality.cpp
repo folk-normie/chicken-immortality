@@ -135,7 +135,7 @@ LL_AUTO_TYPE_INSTANCE_HOOK(
     WeakEntityRef entityRef
 ) {
     try {
-        Actor* actor = entityRef.entity();
+        Actor* actor = entityRef.get();
         if (actor && actor->getTypeName() == TARGET)
             return false;
     } catch (...) {
@@ -153,7 +153,7 @@ LL_AUTO_TYPE_INSTANCE_HOOK(
     WeakEntityRef entityRef
 ) {
     try {
-        Actor* actor = entityRef.entity();
+        Actor* actor = entityRef.get();
         if (actor && actor->getTypeName() == TARGET)
             return false;
     } catch (...) {
