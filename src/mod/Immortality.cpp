@@ -27,7 +27,6 @@
 #define PLAYER "minecraft:player"
 
 static Actor* resolveActor(WeakEntityRef const& ref) {
-    if (!ref) return nullptr;
     return Actor::tryGetFromEntity(ref, true);
 }
 
